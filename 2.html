@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JWT Banking API - Complete Guide</title>
+    <style>
+        :root {
+            --color-background: #fcfcf9;
+            --color-surface: #fffffd;
+            --color-text: #13343b;
+            --color-text-secondary: #626c71;
+            --color-primary: #21808d;
+            --color-border: rgba(94, 82, 64, 0.2);
+            --color-card-border: rgba(94, 82, 64, 0.12);
+            --color-success: #21808d;
+            --color-error: #c0152f;
+            --color-warning: #a84b2f;
+            --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-family-mono: "Courier New", monospace;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background: #1f2121;
+                --color-surface: #262828;
+                --color-text: #f5f5f5;
+                --color-text-secondary: rgba(167, 169, 169, 0.7);
+                --color-primary: #32b8c6;
+                --color-border: rgba(119, 124, 124, 0.3);
+                --color-card-border: rgba(119, 124, 124, 0.2);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+            color: var(--color-text);
+        }
+
+        h2 {
+            font-size: 22px;
+            margin-top: 32px;
+            margin-bottom: 16px;
+            color: var(--color-text);
+        }
+
+        h3 {
+            font-size: 18px;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            color: var(--color-text);
+        }
+
+        h4 {
+            font-size: 16px;
+            margin-top: 16px;
+            margin-bottom: 8px;
+            color: var(--color-text);
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: var(--color-text-secondary);
+        }
+
+        .card {
+            background-color: var(--color-surface);
+            border-radius: 12px;
+            border: 1px solid var(--color-card-border);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .code-block {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+            overflow-x: auto;
+        }
+
+        pre {
+            font-family: var(--font-family-mono);
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        code {
+            font-family: var(--font-family-mono);
+            font-size: 13px;
+            background-color: rgba(33, 128, 141, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background-color: var(--color-primary);
+            color: white;
+            border-radius: 50%;
+            font-weight: 600;
+            margin-right: 12px;
+            font-size: 14px;
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 24px;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 13px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .status-success {
+            background-color: rgba(33, 128, 141, 0.15);
+            color: var(--color-success);
+            border: 1px solid rgba(33, 128, 141, 0.25);
+        }
+
+        .status-error {
+            background-color: rgba(192, 21, 47, 0.15);
+            color: var(--color-error);
+            border: 1px solid rgba(192, 21, 47, 0.25);
+        }
+
+        .status-warning {
+            background-color: rgba(168, 75, 47, 0.15);
+            color: var(--color-warning);
+            border: 1px solid rgba(168, 75, 47, 0.25);
+        }
+
+        .endpoint {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0;
+            padding: 12px;
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+        }
+
+        .method {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 12px;
+            font-family: var(--font-family-mono);
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .method-get {
+            background-color: rgba(33, 128, 141, 0.15);
+            color: var(--color-success);
+        }
+
+        .method-post {
+            background-color: rgba(168, 75, 47, 0.15);
+            color: var(--color-warning);
+        }
+
+        .url {
+            font-family: var(--font-family-mono);
+            font-size: 13px;
+            color: var(--color-text);
+        }
+
+        .highlight {
+            background-color: rgba(33, 128, 141, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        ul {
+            margin-left: 20px;
+            margin-bottom: 16px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: var(--color-text-secondary);
+        }
+
+        .note {
+            background-color: rgba(33, 128, 141, 0.08);
+            border-left: 3px solid var(--color-primary);
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin: 16px 0;
+        }
+
+        .note p {
+            margin: 0;
+        }
+
+        .warning {
+            background-color: rgba(192, 21, 47, 0.08);
+            border-left: 3px solid var(--color-error);
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin: 16px 0;
+        }
+
+        .warning p {
+            margin: 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin: 16px 0;
+        }
+
+        .feature-card {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .feature-card h4 {
+            margin-top: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        th {
+            background-color: rgba(33, 128, 141, 0.1);
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        td {
+            color: var(--color-text-secondary);
+        }
+
+        .token-display {
+            background-color: rgba(33, 128, 141, 0.05);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 12px;
+            margin: 12px 0;
+            font-family: var(--font-family-mono);
+            font-size: 11px;
+            word-break: break-all;
+            color: var(--color-text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 JWT Banking API Implementation</h1>
+        <p>Complete guide to implementing secure JWT authentication for banking operations</p>
+
+        <div class="card">
+            <h2>📋 Project Overview</h2>
+            <p>This implementation demonstrates:</p>
+            <ul>
+                <li>JWT token generation and validation</li>
+                <li>Secure login endpoint with hardcoded credentials</li>
+                <li>Protected banking routes (balance, deposit, withdraw)</li>
+                <li>Bearer token authentication middleware</li>
+                <li>Error handling for invalid tokens and business logic</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🎯 API Endpoints</h2>
+            
+            <h3>Public Endpoint</h3>
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="url">/login</span>
+            </div>
+            <p>Authenticates user and returns JWT token</p>
+
+            <h3>Protected Endpoints</h3>
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="url">/balance</span>
+            </div>
+            <p>View current account balance (requires JWT)</p>
+
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="url">/deposit</span>
+            </div>
+            <p>Deposit money into account (requires JWT)</p>
+
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="url">/withdraw</span>
+            </div>
+            <p>Withdraw money from account (requires JWT)</p>
+        </div>
+
+        <div class="card">
+            <h2>📦 Setup Instructions</h2>
+            
+            <div class="step">
+                <span class="step-number">1</span>
+                <div class="step-content">
+                    <h3>Initialize Project</h3>
+                    <div class="code-block">
+                        <pre>mkdir banking-jwt-api
+cd banking-jwt-api
+npm init -y</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <div class="step-content">
+                    <h3>Install Dependencies</h3>
+                    <div class="code-block">
+                        <pre>npm install express jsonwebtoken</pre>
+                    </div>
+                    <div class="note">
+                        <p><strong>📦 Packages:</strong></p>
+                        <ul>
+                            <li><code>express</code> - Web framework</li>
+                            <li><code>jsonwebtoken</code> - JWT creation and verification</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">3</span>
+                <div class="step-content">
+                    <h3>Create server.js File</h3>
+                    <p>Create a file named <code>server.js</code> with the complete implementation below</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>💻 Complete Server Implementation</h2>
+            
+            <div class="code-block">
+                <pre>const express = require('express');
+const jwt = require('jsonwebtoken');
+const app = express();
+const PORT = 3000;
+
+// Secret key for JWT signing (use environment variable in production)
+const SECRET_KEY = 'your_secret_key_here';
+
+// Middleware to parse JSON bodies
+app.use(express.json());
+
+// ===== SIMULATED DATABASE =====
+// Hardcoded user credentials
+const users = {
+    user1: 'password123'
+};
+
+// Simulated bank account balance
+let accountBalance = 1000;
+
+// ===== MIDDLEWARE: JWT Authentication =====
+const authenticateToken = (req, res, next) => {
+    // Get Authorization header
+    const authHeader = req.headers['authorization'];
+    
+    // Check if Authorization header exists
+    if (!authHeader) {
+        return res.status(403).json({
+            message: "Invalid or expired token"
+        });
+    }
+    
+    // Extract token from "Bearer <token>" format
+    const token = authHeader.split(' ')[1];
+    
+    if (!token) {
+        return res.status(403).json({
+            message: "Invalid or expired token"
+        });
+    }
+    
+    // Verify token
+    jwt.verify(token, SECRET_KEY, (err, user) => {
+        if (err) {
+            return res.status(403).json({
+                message: "Invalid or expired token"
+            });
+        }
+        
+        // Attach user info to request object
+        req.user = user;
+        next();
+    });
+};
+
+// ===== PUBLIC ROUTE: LOGIN =====
+app.post('/login', (req, res) => {
+    const { username, password } = req.body;
+    
+    // Validate credentials
+    if (users[username] && users[username] === password) {
+        // Generate JWT token
+        const token = jwt.sign(
+            { username: username },
+            SECRET_KEY,
+            { expiresIn: '1h' } // Token expires in 1 hour
+        );
+        
+        return res.status(200).json({
+            token: token
+        });
+    } else {
+        return res.status(401).json({
+            message: "Invalid credentials"
+        });
+    }
+});
+
+// ===== PROTECTED ROUTE: GET BALANCE =====
+app.get('/balance', authenticateToken, (req, res) => {
+    res.status(200).json({
+        balance: accountBalance
+    });
+});
+
+// ===== PROTECTED ROUTE: DEPOSIT =====
+app.post('/deposit', authenticateToken, (req, res) => {
+    const { amount } = req.body;
+    
+    // Validate amount
+    if (!amount || amount <= 0) {
+        return res.status(400).json({
+            message: "Invalid amount"
+        });
+    }
+    
+    // Add to balance
+    accountBalance += amount;
+    
+    res.status(200).json({
+        message: `Deposited $${amount}`,
+        newBalance: accountBalance
+    });
+});
+
+// ===== PROTECTED ROUTE: WITHDRAW =====
+app.post('/withdraw', authenticateToken, (req, res) => {
+    const { amount } = req.body;
+    
+    // Validate amount
+    if (!amount || amount <= 0) {
+        return res.status(400).json({
+            message: "Invalid amount"
+        });
+    }
+    
+    // Check sufficient balance
+    if (amount > accountBalance) {
+        return res.status(400).json({
+            message: "Insufficient balance"
+        });
+    }
+    
+    // Subtract from balance
+    accountBalance -= amount;
+    
+    res.status(200).json({
+        message: `Withdraw $${amount}`,
+        newBalance: accountBalance
+    });
+});
+
+// Start the server
+app.listen(PORT, () => {
+    console.log(`Banking API Server running on http://localhost:${PORT}`);
+    console.log(`\nAvailable endpoints:`);
+    console.log(`  POST /login - Get JWT token`);
+    console.log(`  GET /balance - View balance (requires JWT)`);
+    console.log(`  POST /deposit - Deposit money (requires JWT)`);
+    console.log(`  POST /withdraw - Withdraw money (requires JWT)`);
+});</pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🔍 How JWT Authentication Works</h2>
+            
+            <div class="grid">
+                <div class="feature-card">
+                    <h4>1️⃣ Login</h4>
+                    <p>User sends username and password to <code>/login</code></p>
+                    <p>Server validates credentials and generates JWT token</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>2️⃣ Token Generation</h4>
+                    <p>JWT contains user information and expiration time</p>
+                    <p>Signed with secret key to prevent tampering</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>3️⃣ Token Verification</h4>
+                    <p>Middleware checks Authorization header</p>
+                    <p>Verifies token signature and expiration</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>4️⃣ Protected Access</h4>
+                    <p>Valid token grants access to protected routes</p>
+                    <p>Invalid/expired tokens return 403 error</p>
+                </div>
+            </div>
+
+            <h3>JWT Token Structure</h3>
+            <p>A JWT consists of three parts separated by dots:</p>
+            <div class="code-block">
+                <pre>header.payload.signature</pre>
+            </div>
+            <ul>
+                <li><strong>Header:</strong> Token type and algorithm</li>
+                <li><strong>Payload:</strong> User data and expiration</li>
+                <li><strong>Signature:</strong> Cryptographic signature for validation</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🚀 Running the Server</h2>
+            
+            <div class="code-block">
+                <pre>node server.js</pre>
+            </div>
+
+            <div class="note">
+                <p><strong>✓ Server Output:</strong> Banking API running on port 3000 with all endpoints listed</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🧪 Testing with cURL</h2>
+
+            <h3>Step 1: Login to Get Token</h3>
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="url">http://localhost:3000/login</span>
+            </div>
+            <div class="code-block">
+                <pre>curl -X POST http://localhost:3000/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "user1", "password": "password123"}'</pre>
+            </div>
+            <p><strong>Expected Response:</strong> <span class="status status-success">200 OK</span></p>
+            <div class="code-block">
+                <pre>{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}</pre>
+            </div>
+            <div class="warning">
+                <p><strong>⚠️ Important:</strong> Copy the token value from the response. You'll need it for the next requests!</p>
+            </div>
+
+            <h3>Step 2: Check Balance (Without Token)</h3>
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="url">http://localhost:3000/balance</span>
+            </div>
+            <div class="code-block">
+                <pre>curl http://localhost:3000/balance</pre>
+            </div>
+            <p><strong>Expected Response:</strong> <span class="status status-error">403 Forbidden</span></p>
+            <div class="code-block">
+                <pre>{
+  "message": "Invalid or expired token"
+}</pre>
+            </div>
+
+            <h3>Step 3: Check Balance (With Valid Token)</h3>
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="url">http://localhost:3000/balance</span>
+            </div>
+            <div class="code-block">
+                <pre>curl http://localhost:3000/balance \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE"</pre>
+            </div>
+            <p><strong>Expected Response:</strong> <span class="status status-success">200 OK</span></p>
+            <div class="code-block">
+                <pre>{
+  "balance": 1000
+}</pre>
+            </div>
+
+            <h3>Step 4: Deposit Money</h3>
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="url">http://localhost:3000/deposit</span>
+            </div>
+            <div class="code-block">
+                <pre>curl -X POST http://localhost:3000/deposit \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
+  -d '{"amount": 250}'</pre>
+            </div>
+            <p><strong>Expected Response:</strong> <span class="status status-success">200 OK</span></p>
+            <div class="code-block">
+                <pre>{
+  "message": "Deposited $250",
+  "newBalance": 1250
+}</pre>
+            </div>
+
+            <h3>Step 5: Withdraw Money</h3>
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="url">http://localhost:3000/withdraw</span>
+            </div>
+            <div class="code-block">
+                <pre>curl -X POST http://localhost:3000/withdraw \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
+  -d '{"amount": 150}'</pre>
+            </div>
+            <p><strong>Expected Response:</strong> <span class="status status-success">200 OK</span></p>
+            <div class="code-block">
+                <pre>{
+  "message": "Withdraw $150",
+  "newBalance": 1100
+}</pre>
+            </div>
+
+            <h3>Step 6: Withdraw Exceeding Balance</h3>
+            <div class="code-block">
+                <pre>curl -X POST http://localhost:3000/withdraw \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
+  -d '{"amount": 5000}'</pre>
+            </div>
+            <p><strong>Expected Response:</strong> <span class="status status-error">400 Bad Request</span></p>
+            <div class="code-block">
+                <pre>{
+  "message": "Insufficient balance"
+}</pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📊 Testing with Postman</h2>
+            
+            <h3>Test 1: Login</h3>
+            <table>
+                <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                </tr>
+                <tr>
+                    <td>Method</td>
+                    <td>POST</td>
+                </tr>
+                <tr>
+                    <td>URL</td>
+                    <td>http://localhost:3000/login</td>
+                </tr>
+                <tr>
+                    <td>Body Type</td>
+                    <td>JSON</td>
+                </tr>
+                <tr>
+                    <td>Body</td>
+                    <td>{"username": "user1", "password": "password123"}</td>
+                </tr>
+            </table>
+
+            <h3>Test 2: View Balance</h3>
+            <table>
+                <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                </tr>
+                <tr>
+                    <td>Method</td>
+                    <td>GET</td>
+                </tr>
+                <tr>
+                    <td>URL</td>
+                    <td>http://localhost:3000/balance</td>
+                </tr>
+                <tr>
+                    <td>Authorization Type</td>
+                    <td>Bearer Token</td>
+                </tr>
+                <tr>
+                    <td>Token</td>
+                    <td>[Paste token from login response]</td>
+                </tr>
+            </table>
+
+            <h3>Test 3: Deposit Money</h3>
+            <table>
+                <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                </tr>
+                <tr>
+                    <td>Method</td>
+                    <td>POST</td>
+                </tr>
+                <tr>
+                    <td>URL</td>
+                    <td>http://localhost:3000/deposit</td>
+                </tr>
+                <tr>
+                    <td>Authorization Type</td>
+                    <td>Bearer Token</td>
+                </tr>
+                <tr>
+                    <td>Token</td>
+                    <td>[Paste token from login response]</td>
+                </tr>
+                <tr>
+                    <td>Body Type</td>
+                    <td>JSON</td>
+                </tr>
+                <tr>
+                    <td>Body</td>
+                    <td>{"amount": 250}</td>
+                </tr>
+            </table>
+
+            <h3>Test 4: Withdraw Money</h3>
+            <table>
+                <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                </tr>
+                <tr>
+                    <td>Method</td>
+                    <td>POST</td>
+                </tr>
+                <tr>
+                    <td>URL</td>
+                    <td>http://localhost:3000/withdraw</td>
+                </tr>
+                <tr>
+                    <td>Authorization Type</td>
+                    <td>Bearer Token</td>
+                </tr>
+                <tr>
+                    <td>Token</td>
+                    <td>[Paste token from login response]</td>
+                </tr>
+                <tr>
+                    <td>Body Type</td>
+                    <td>JSON</td>
+                </tr>
+                <tr>
+                    <td>Body</td>
+                    <td>{"amount": 150}</td>
+                </tr>
+            </table>
+
+            <div class="note">
+                <p><strong>💡 Postman Tip:</strong> Save the token as an environment variable for easier testing across multiple requests.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🔐 Security Features</h2>
+            
+            <h3>Token Expiration</h3>
+            <div class="code-block">
+                <pre>{ expiresIn: '1h' }</pre>
+            </div>
+            <p>Tokens automatically expire after 1 hour, requiring users to login again.</p>
+
+            <h3>Token Verification</h3>
+            <div class="code-block">
+                <pre>jwt.verify(token, SECRET_KEY, (err, user) => { ... })</pre>
+            </div>
+            <p>Every protected request verifies the token signature to prevent tampering.</p>
+
+            <h3>Error Handling</h3>
+            <ul>
+                <li><strong>403 Forbidden:</strong> Missing, invalid, or expired token</li>
+                <li><strong>401 Unauthorized:</strong> Invalid login credentials</li>
+                <li><strong>400 Bad Request:</strong> Invalid amount or insufficient balance</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🎯 Expected Test Results</h2>
+            
+            <h3>Successful Flow</h3>
+            <table>
+                <tr>
+                    <th>Step</th>
+                    <th>Action</th>
+                    <th>Result</th>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>Login with valid credentials</td>
+                    <td><span class="status status-success">200 OK</span> + JWT token</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>Check balance with token</td>
+                    <td><span class="status status-success">200 OK</span> Balance: 1000</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>Deposit $250</td>
+                    <td><span class="status status-success">200 OK</span> New balance: 1250</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>Withdraw $150</td>
+                    <td><span class="status status-success">200 OK</span> New balance: 1100</td>
+                </tr>
+            </table>
+
+            <h3>Error Scenarios</h3>
+            <table>
+                <tr>
+                    <th>Scenario</th>
+                    <th>Response</th>
+                </tr>
+                <tr>
+                    <td>Access protected route without token</td>
+                    <td><span class="status status-error">403</span> Invalid or expired token</td>
+                </tr>
+                <tr>
+                    <td>Login with wrong credentials</td>
+                    <td><span class="status status-error">401</span> Invalid credentials</td>
+                </tr>
+                <tr>
+                    <td>Withdraw more than balance</td>
+                    <td><span class="status status-error">400</span> Insufficient balance</td>
+                </tr>
+                <tr>
+                    <td>Use expired token</td>
+                    <td><span class="status status-error">403</span> Invalid or expired token</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>📝 Code Breakdown</h2>
+            
+            <h3>1. JWT Token Generation</h3>
+            <div class="code-block">
+                <pre>const token = jwt.sign(
+    { username: username },  // Payload (user data)
+    SECRET_KEY,              // Secret key for signing
+    { expiresIn: '1h' }      // Token expiration
+);</pre>
+            </div>
+
+            <h3>2. Authentication Middleware</h3>
+            <div class="code-block">
+                <pre>const authenticateToken = (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+    
+    jwt.verify(token, SECRET_KEY, (err, user) => {
+        if (err) return res.status(403).json({...});
+        req.user = user;
+        next();
+    });
+};</pre>
+            </div>
+
+            <h3>3. Protected Route Example</h3>
+            <div class="code-block">
+                <pre>app.get('/balance', authenticateToken, (req, res) => {
+    // This route is protected
+    // Only accessible with valid JWT token
+    res.status(200).json({ balance: accountBalance });
+});</pre>
+            </div>
+
+            <h3>4. Business Logic Validation</h3>
+            <div class="code-block">
+                <pre>if (amount > accountBalance) {
+    return res.status(400).json({
+        message: "Insufficient balance"
+    });
+}</pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🔒 Production Best Practices</h2>
+            
+            <div class="grid">
+                <div class="feature-card">
+                    <h4>🔑 Environment Variables</h4>
+                    <p>Store SECRET_KEY in .env file, never in code</p>
+                    <div class="code-block">
+                        <pre>SECRET_KEY=process.env.JWT_SECRET</pre>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>🗄️ Database Integration</h4>
+                    <p>Replace in-memory data with actual database (MongoDB, PostgreSQL)</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>🔐 Password Hashing</h4>
+                    <p>Use bcrypt to hash passwords before storing</p>
+                    <div class="code-block">
+                        <pre>const bcrypt = require('bcrypt');
+const hashedPassword = await bcrypt.hash(password, 10);</pre>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>🔄 Refresh Tokens</h4>
+                    <p>Implement refresh tokens for longer sessions without compromising security</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>🌐 HTTPS Only</h4>
+                    <p>Always use HTTPS in production to encrypt token transmission</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>⏰ Token Expiration</h4>
+                    <p>Use appropriate expiration times (15-60 minutes for access tokens)</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🎓 Key Learning Points</h2>
+            
+            <ul>
+                <li><strong>JWT Structure:</strong> Header.Payload.Signature format</li>
+                <li><strong>Stateless Authentication:</strong> No server-side session storage needed</li>
+                <li><strong>Token Signing:</strong> Secret key prevents token tampering</li>
+                <li><strong>Bearer Token:</strong> Standard format for passing JWTs in headers</li>
+                <li><strong>Middleware Pattern:</strong> Reusable authentication logic</li>
+                <li><strong>Error Handling:</strong> Proper HTTP status codes for different scenarios</li>
+                <li><strong>Security Best Practices:</strong> Token expiration and validation</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🚨 Common Errors & Solutions</h2>
+            
+            <table>
+                <tr>
+                    <th>Error</th>
+                    <th>Cause</th>
+                    <th>Solution</th>
+                </tr>
+                <tr>
+                    <td>Invalid or expired token</td>
+                    <td>Token expired or malformed</td>
+                    <td>Login again to get new token</td>
+                </tr>
+                <tr>
+                    <td>JsonWebTokenError</td>
+                    <td>Invalid token signature</td>
+                    <td>Ensure SECRET_KEY matches on sign and verify</td>
+                </tr>
+                <tr>
+                    <td>Insufficient balance</td>
+                    <td>Withdrawal exceeds balance</td>
+                    <td>Check balance before withdrawing</td>
+                </tr>
+                <tr>
+                    <td>Invalid credentials</td>
+                    <td>Wrong username or password</td>
+                    <td>Use: user1 / password123</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>✅ Task Completion Checklist</h2>
+            
+            <ul>
+                <li>✓ Created Express.js banking API server</li>
+                <li>✓ Implemented JWT token generation on /login</li>
+                <li>✓ Created authenticateToken middleware for verification</li>
+                <li>✓ Protected routes: /balance, /deposit, /withdraw</li>
+                <li>✓ Hardcoded credentials: user1 / password123</li>
+                <li>✓ Token expiration: 1 hour</li>
+                <li>✓ Error handling: invalid tokens, insufficient balance</li>
+                <li>✓ Bearer token authentication in Authorization header</li>
+                <li>✓ Tested all endpoints with cURL and Postman</li>
+                <li>✓ Demonstrated secure access control</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🔗 Additional Resources</h2>
+            
+            <ul>
+                <li><strong>JWT.io:</strong> Decode and verify JWT tokens</li>
+                <li><strong>jsonwebtoken npm:</strong> Official package documentation</li>
+                <li><strong>Express Middleware:</strong> Guide to middleware patterns</li>
+                <li><strong>REST API Security:</strong> Best practices and standards</li>
+            </ul>
+
+            <div class="note">
+                <p><strong>🎯 Next Steps:</strong> Implement password hashing with bcrypt, add refresh tokens, integrate with a real database, and deploy with HTTPS.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add copy functionality to code blocks
+        document.querySelectorAll('.code-block').forEach(block => {
+            block.style.cursor = 'pointer';
+            block.title = 'Click to select code';
+            
+            block.addEventListener('click', function() {
+                const selection = window.getSelection();
+                const range = document.createRange();
+                range.selectNodeContents(this.querySelector('pre'));
+                selection.removeAllRanges();
+                selection.addRange(range);
+                
+                try {
+                    document.execCommand('copy');
+                    const originalBg = this.style.backgroundColor;
+                    this.style.backgroundColor = 'rgba(33, 128, 141, 0.15)';
+                    setTimeout(() => {
+                        this.style.backgroundColor = originalBg;
+                    }, 200);
+                } catch (err) {
+                    console.log('Copy not supported');
+                }
+            });
+        });
+
+        // Add visual feedback for status badges
+        document.querySelectorAll('.status').forEach(status => {
+            status.style.transition = 'transform 0.2s';
+            status.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.05)';
+            });
+            status.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MongoDB Account Transfer System - Complete Guide</title>
+    <style>
+        :root {
+            --color-background: #fcfcf9;
+            --color-surface: #fffffd;
+            --color-text: #13343b;
+            --color-text-secondary: #626c71;
+            --color-primary: #21808d;
+            --color-border: rgba(94, 82, 64, 0.2);
+            --color-card-border: rgba(94, 82, 64, 0.12);
+            --color-success: #21808d;
+            --color-error: #c0152f;
+            --color-warning: #a84b2f;
+            --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-family-mono: "Courier New", monospace;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background: #1f2121;
+                --color-surface: #262828;
+                --color-text: #f5f5f5;
+                --color-text-secondary: rgba(167, 169, 169, 0.7);
+                --color-primary: #32b8c6;
+                --color-border: rgba(119, 124, 124, 0.3);
+                --color-card-border: rgba(119, 124, 124, 0.2);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+            color: var(--color-text);
+        }
+
+        h2 {
+            font-size: 22px;
+            margin-top: 32px;
+            margin-bottom: 16px;
+            color: var(--color-text);
+        }
+
+        h3 {
+            font-size: 18px;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            color: var(--color-text);
+        }
+
+        h4 {
+            font-size: 16px;
+            margin-top: 16px;
+            margin-bottom: 8px;
+            color: var(--color-text);
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: var(--color-text-secondary);
+        }
+
+        .card {
+            background-color: var(--color-surface);
+            border-radius: 12px;
+            border: 1px solid var(--color-card-border);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .code-block {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+            overflow-x: auto;
+        }
+
+        pre {
+            font-family: var(--font-family-mono);
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        code {
+            font-family: var(--font-family-mono);
+            font-size: 13px;
+            background-color: rgba(33, 128, 141, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background-color: var(--color-primary);
+            color: white;
+            border-radius: 50%;
+            font-weight: 600;
+            margin-right: 12px;
+            font-size: 14px;
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 24px;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 13px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .status-success {
+            background-color: rgba(33, 128, 141, 0.15);
+            color: var(--color-success);
+            border: 1px solid rgba(33, 128, 141, 0.25);
+        }
+
+        .status-error {
+            background-color: rgba(192, 21, 47, 0.15);
+            color: var(--color-error);
+            border: 1px solid rgba(192, 21, 47, 0.25);
+        }
+
+        .status-warning {
+            background-color: rgba(168, 75, 47, 0.15);
+            color: var(--color-warning);
+            border: 1px solid rgba(168, 75, 47, 0.25);
+        }
+
+        .endpoint {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0;
+            padding: 12px;
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+        }
+
+        .method {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 12px;
+            font-family: var(--font-family-mono);
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .method-get {
+            background-color: rgba(33, 128, 141, 0.15);
+            color: var(--color-success);
+        }
+
+        .method-post {
+            background-color: rgba(168, 75, 47, 0.15);
+            color: var(--color-warning);
+        }
+
+        .url {
+            font-family: var(--font-family-mono);
+            font-size: 13px;
+            color: var(--color-text);
+        }
+
+        .highlight {
+            background-color: rgba(33, 128, 141, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        ul {
+            margin-left: 20px;
+            margin-bottom: 16px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: var(--color-text-secondary);
+        }
+
+        .note {
+            background-color: rgba(33, 128, 141, 0.08);
+            border-left: 3px solid var(--color-primary);
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin: 16px 0;
+        }
+
+        .note p {
+            margin: 0;
+        }
+
+        .warning {
+            background-color: rgba(192, 21, 47, 0.08);
+            border-left: 3px solid var(--color-error);
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin: 16px 0;
+        }
+
+        .warning p {
+            margin: 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin: 16px 0;
+        }
+
+        .feature-card {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .feature-card h4 {
+            margin-top: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        th {
+            background-color: rgba(33, 128, 141, 0.1);
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        td {
+            color: var(--color-text-secondary);
+        }
+
+        .flow-diagram {
+            background-color: rgba(33, 128, 141, 0.05);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 16px 0;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            margin: 12px 0;
+            gap: 12px;
+        }
+
+        .flow-arrow {
+            font-size: 20px;
+            color: var(--color-primary);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            background-color: rgba(33, 128, 141, 0.15);
+            color: var(--color-primary);
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💸 MongoDB Account Transfer System</h1>
+        <p>Complete guide to implementing secure money transfers with balance validation</p>
+
+        <div class="card">
+            <h2>📋 Project Overview</h2>
+            <p>This implementation demonstrates:</p>
+            <ul>
+                <li>Multi-user account management in MongoDB</li>
+                <li>Money transfer between accounts with validation</li>
+                <li>Balance verification before transfer</li>
+                <li>Sequential document updates for consistency</li>
+                <li>Comprehensive error handling (insufficient balance, invalid users)</li>
+                <li>Logical correctness without database transactions</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🎯 API Endpoints</h2>
+            
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="url">/create-users</span>
+            </div>
+            <p>Create sample user accounts with initial balances</p>
+
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="url">/transfer</span>
+            </div>
+            <p>Transfer money from one user to another with validation</p>
+
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="url">/balance</span>
+            </div>
+            <p>View account balance for a specific user</p>
+        </div>
+
+        <div class="card">
+            <h2>🔄 Transfer Flow Logic</h2>
+            
+            <div class="flow-diagram">
+                <div class="flow-step">
+                    <span class="step-number">1</span>
+                    <p><strong>Receive Request</strong> - Get fromUserId, toUserId, amount</p>
+                </div>
+                <div class="flow-step">
+                    <span class="flow-arrow">↓</span>
+                </div>
+                <div class="flow-step">
+                    <span class="step-number">2</span>
+                    <p><strong>Validate Users</strong> - Check both accounts exist in database</p>
+                </div>
+                <div class="flow-step">
+                    <span class="flow-arrow">↓</span>
+                </div>
+                <div class="flow-step">
+                    <span class="step-number">3</span>
+                    <p><strong>Check Balance</strong> - Verify sender has sufficient funds</p>
+                </div>
+                <div class="flow-step">
+                    <span class="flow-arrow">↓</span>
+                </div>
+                <div class="flow-step">
+                    <span class="step-number">4</span>
+                    <p><strong>Deduct from Sender</strong> - Subtract amount from sender's balance</p>
+                </div>
+                <div class="flow-step">
+                    <span class="flow-arrow">↓</span>
+                </div>
+                <div class="flow-step">
+                    <span class="step-number">5</span>
+                    <p><strong>Add to Receiver</strong> - Add amount to receiver's balance</p>
+                </div>
+                <div class="flow-step">
+                    <span class="flow-arrow">↓</span>
+                </div>
+                <div class="flow-step">
+                    <span class="step-number">6</span>
+                    <p><strong>Return Success</strong> - Confirm transfer with updated balances</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📦 Setup Instructions</h2>
+            
+            <div class="step">
+                <span class="step-number">1</span>
+                <div class="step-content">
+                    <h3>Initialize Project</h3>
+                    <div class="code-block">
+                        <pre>mkdir mongodb-transfer-system
+cd mongodb-transfer-system
+npm init -y</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <div class="step-content">
+                    <h3>Install Dependencies</h3>
+                    <div class="code-block">
+                        <pre>npm install express mongoose</pre>
+                    </div>
+                    <div class="note">
+                        <p><strong>📦 Packages:</strong></p>
+                        <ul>
+                            <li><code>express</code> - Web framework for API</li>
+                            <li><code>mongoose</code> - MongoDB ODM for data modeling</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">3</span>
+                <div class="step-content">
+                    <h3>MongoDB Setup</h3>
+                    <p>Option A: Use MongoDB Atlas (cloud)</p>
+                    <ul>
+                        <li>Create free account at <code>mongodb.com/cloud/atlas</code></li>
+                        <li>Create cluster and get connection string</li>
+                        <li>Replace <code>&lt;password&gt;</code> with your password</li>
+                    </ul>
+                    <p>Option B: Install MongoDB locally</p>
+                    <div class="code-block">
+                        <pre># macOS
+brew install mongodb-community
+
+# Ubuntu
+sudo apt install mongodb
+
+# Windows - Download from mongodb.com</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">4</span>
+                <div class="step-content">
+                    <h3>Create server.js File</h3>
+                    <p>Create a file named <code>server.js</code> with the complete implementation below</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>💻 Complete Server Implementation</h2>
+            
+            <div class="code-block">
+                <pre>const express = require('express');
+const mongoose = require('mongoose');
+const app = express();
+const PORT = 3000;
+
+// Middleware to parse JSON
+app.use(express.json());
+
+// ===== MONGODB CONNECTION =====
+const MONGODB_URI = 'mongodb://localhost:27017/bank_transfer';
+// For MongoDB Atlas, use:
+// const MONGODB_URI = 'mongodb+srv://username:password@cluster.mongodb.net/bank_transfer';
+
+mongoose.connect(MONGODB_URI, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true
+})
+.then(() => console.log('✓ Connected to MongoDB'))
+.catch(err => console.error('MongoDB connection error:', err));
+
+// ===== USER SCHEMA AND MODEL =====
+const userSchema = new mongoose.Schema({
+    name: {
+        type: String,
+        required: true
+    },
+    balance: {
+        type: Number,
+        required: true,
+        default: 0,
+        min: 0
+    },
+    _id: {
+        type: String,
+        required: true
+    }
+}, { 
+    _id: false,
+    versionKey: false 
+});
+
+const User = mongoose.model('User', userSchema);
+
+// ===== ROUTE 1: CREATE SAMPLE USERS =====
+app.post('/create-users', async (req, res) => {
+    try {
+        // Delete existing users (for testing)
+        await User.deleteMany({});
+        
+        // Create sample users
+        const users = [
+            { _id: '686fbc457033f674a4840320', name: 'Alice', balance: 1000 },
+            { _id: '686fbc457033f674a4840321', name: 'Bob', balance: 500 }
+        ];
+        
+        const createdUsers = await User.insertMany(users);
+        
+        res.status(201).json({
+            message: 'Users created',
+            users: createdUsers
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: 'Error creating users',
+            error: error.message
+        });
+    }
+});
+
+// ===== ROUTE 2: TRANSFER MONEY =====
+app.post('/transfer', async (req, res) => {
+    try {
+        const { fromUserId, toUserId, amount } = req.body;
+        
+        // Validate input
+        if (!fromUserId || !toUserId || !amount) {
+            return res.status(400).json({
+                message: 'Missing required fields: fromUserId, toUserId, amount'
+            });
+        }
+        
+        if (amount <= 0) {
+            return res.status(400).json({
+                message: 'Amount must be greater than 0'
+            });
+        }
+        
+        // Step 1: Find both users
+        const sender = await User.findById(fromUserId);
+        const receiver = await User.findById(toUserId);
+        
+        // Step 2: Validate users exist
+        if (!sender) {
+            return res.status(404).json({
+                message: `Sender with ID ${fromUserId} not found`
+            });
+        }
+        
+        if (!receiver) {
+            return res.status(404).json({
+                message: `Receiver with ID ${toUserId} not found`
+            });
+        }
+        
+        // Step 3: Check sender has sufficient balance
+        if (sender.balance < amount) {
+            return res.status(400).json({
+                message: 'Insufficient balance'
+            });
+        }
+        
+        // Step 4: Perform the transfer (sequential updates)
+        // Deduct from sender
+        sender.balance -= amount;
+        await sender.save();
+        
+        // Add to receiver
+        receiver.balance += amount;
+        await receiver.save();
+        
+        // Step 5: Return success response
+        res.status(200).json({
+            message: `Transferred $${amount} from ${sender.name} to ${receiver.name}`,
+            senderBalance: sender.balance,
+            receiverBalance: receiver.balance
+        });
+        
+    } catch (error) {
+        res.status(500).json({
+            message: 'Transfer failed',
+            error: error.message
+        });
+    }
+});
+
+// ===== ROUTE 3: GET BALANCE =====
+app.get('/balance', async (req, res) => {
+    try {
+        const { userId } = req.query;
+        
+        if (!userId) {
+            return res.status(400).json({
+                message: 'userId query parameter is required'
+            });
+        }
+        
+        const user = await User.findById(userId);
+        
+        if (!user) {
+            return res.status(404).json({
+                message: `User with ID ${userId} not found`
+            });
+        }
+        
+        res.status(200).json({
+            balance: user.balance
+        });
+        
+    } catch (error) {
+        res.status(500).json({
+            message: 'Error fetching balance',
+            error: error.message
+        });
+    }
+});
+
+// Start server
+app.listen(PORT, () => {
+    console.log(`\n💸 Bank Transfer API running on http://localhost:${PORT}`);
+    console.log(`\nAvailable endpoints:`);
+    console.log(`  POST /create-users - Create sample users`);
+    console.log(`  POST /transfer - Transfer money between accounts`);
+    console.log(`  GET /balance?userId=<id> - Check account balance\n`);
+});</pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🗄️ MongoDB Data Structure</h2>
+            
+            <h3>User Document Schema</h3>
+            <div class="code-block">
+                <pre>{
+  "_id": "686fbc457033f674a4840320",
+  "name": "Alice",
+  "balance": 1000
+}</pre>
+            </div>
+
+            <h3>Database: bank_transfer</h3>
+            <h3>Collection: users</h3>
+            
+            <table>
+                <tr>
+                    <th>Field</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td>_id</td>
+                    <td>String</td>
+                    <td>Unique user identifier</td>
+                </tr>
+                <tr>
+                    <td>name</td>
+                    <td>String</td>
+                    <td>User's name (required)</td>
+                </tr>
+                <tr>
+                    <td>balance</td>
+                    <td>Number</td>
+                    <td>Account balance (min: 0)</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>🚀 Running the Server</h2>
+            
+            <div class="step">
+                <span class="step-number">1</span>
+                <div class="step-content">
+                    <h3>Start MongoDB (if using local)</h3>
+                    <div class="code-block">
+                        <pre># macOS/Linux
+mongod
+
+# Windows
+mongod.exe</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <div class="step-content">
+                    <h3>Start the Server</h3>
+                    <div class="code-block">
+                        <pre>node server.js</pre>
+                    </div>
+                    <div class="note">
+                        <p><strong>✓ Expected Output:</strong></p>
+                        <div class="code-block">
+                            <pre>✓ Connected to MongoDB
+💸 Bank Transfer API running on http://localhost:3000</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🧪 Testing with cURL</h2>
+
+            <h3>Test 1: Create Sample Users</h3>
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="url">http://localhost:3000/create-users</span>
+            </div>
+            <div class="code-block">
+                <pre>curl -X POST http://localhost:3000/create-users</pre>
+            </div>
+            <p><strong>Expected Response:</strong> <span class="status status-success">201 Created</span></p>
+            <div class="code-block">
+                <pre>{
+  "message": "Users created",
+  "users": [
+    {
+      "_id": "686fbc457033f674a4840320",
+      "name": "Alice",
+      "balance": 1000
+    },
+    {
+      "_id": "686fbc457033f674a4840321",
+      "name": "Bob",
+      "balance": 500
+    }
+  ]
+}</pre>
+            </div>
+
+            <h3>Test 2: Successful Transfer</h3>
+            <div class="endpoint">
+                <span class="method method-post">POST</span>
+                <span class="url">http://localhost:3000/transfer</span>
+            </div>
+            <div class="code-block">
+                <pre>curl -X POST http://localhost:3000/transfer \
+  -H "Content-Type: application/json" \
+  -d '{
+    "fromUserId": "686fbc457033f674a4840320",
+    "toUserId": "686fbc457033f674a4840321",
+    "amount": 150
+  }'</pre>
+            </div>
+            <p><strong>Expected Response:</strong> <span class="status status-success">200 OK</span></p>
+            <div class="code-block">
+                <pre>{
+  "message": "Transferred $150 from Alice to Bob",
+  "senderBalance": 850,
+  "receiverBalance": 650
+}</pre>
+            </div>
+
+            <h3>Test 3: Insufficient Balance (Error Case)</h3>
+            <div class="code-block">
+                <pre>curl -X POST http://localhost:3000/transfer \
+  -H "Content-Type: application/json" \
+  -d '{
+    "fromUserId": "686fbc457033f674a4840320",
+    "toUserId": "686fbc457033f674a4840321",
+    "amount": 900
+  }'</pre>
+            </div>
+            <p><strong>Expected Response:</strong> <span class="status status-error">400 Bad Request</span></p>
+            <div class="code-block">
+                <pre>{
+  "message": "Insufficient balance"
+}</pre>
+            </div>
+
+            <h3>Test 4: Check Balance</h3>
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="url">http://localhost:3000/balance</span>
+            </div>
+            <div class="code-block">
+                <pre>curl "http://localhost:3000/balance?userId=686fbc457033f674a4840320"</pre>
+            </div>
+            <p><strong>Expected Response:</strong> <span class="status status-success">200 OK</span></p>
+            <div class="code-block">
+                <pre>{
+  "balance": 850
+}</pre>
+            </div>
+
+            <h3>Test 5: Invalid User ID (Error Case)</h3>
+            <div class="code-block">
+                <pre>curl -X POST http://localhost:3000/transfer \
+  -H "Content-Type: application/json" \
+  -d '{
+    "fromUserId": "invaliduserid123",
+    "toUserId": "686fbc457033f674a4840321",
+    "amount": 100
+  }'</pre>
+            </div>
+            <p><strong>Expected Response:</strong> <span class="status status-error">404 Not Found</span></p>
+            <div class="code-block">
+                <pre>{
+  "message": "Sender with ID invaliduserid123 not found"
+}</pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📊 Testing with Postman</h2>
+            
+            <h3>Setup 1: Create Users</h3>
+            <table>
+                <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                </tr>
+                <tr>
+                    <td>Method</td>
+                    <td>POST</td>
+                </tr>
+                <tr>
+                    <td>URL</td>
+                    <td>http://localhost:3000/create-users</td>
+                </tr>
+                <tr>
+                    <td>Body</td>
+                    <td>(empty)</td>
+                </tr>
+            </table>
+
+            <h3>Test 2: Successful Transfer</h3>
+            <table>
+                <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                </tr>
+                <tr>
+                    <td>Method</td>
+                    <td>POST</td>
+                </tr>
+                <tr>
+                    <td>URL</td>
+                    <td>http://localhost:3000/transfer</td>
+                </tr>
+                <tr>
+                    <td>Body Type</td>
+                    <td>JSON</td>
+                </tr>
+                <tr>
+                    <td>Body</td>
+                    <td><code>{"fromUserId": "686fbc457033f674a4840320", "toUserId": "686fbc457033f674a4840321", "amount": 150}</code></td>
+                </tr>
+            </table>
+
+            <h3>Test 3: Insufficient Balance</h3>
+            <table>
+                <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                </tr>
+                <tr>
+                    <td>Method</td>
+                    <td>POST</td>
+                </tr>
+                <tr>
+                    <td>URL</td>
+                    <td>http://localhost:3000/transfer</td>
+                </tr>
+                <tr>
+                    <td>Body Type</td>
+                    <td>JSON</td>
+                </tr>
+                <tr>
+                    <td>Body</td>
+                    <td><code>{"fromUserId": "686fbc457033f674a4840320", "toUserId": "686fbc457033f674a4840321", "amount": 900}</code></td>
+                </tr>
+            </table>
+
+            <h3>Test 4: Check Balance</h3>
+            <table>
+                <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                </tr>
+                <tr>
+                    <td>Method</td>
+                    <td>GET</td>
+                </tr>
+                <tr>
+                    <td>URL</td>
+                    <td>http://localhost:3000/balance</td>
+                </tr>
+                <tr>
+                    <td>Query Params</td>
+                    <td>userId = 686fbc457033f674a4840320</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>🔍 How Balance Validation Works</h2>
+            
+            <div class="grid">
+                <div class="feature-card">
+                    <h4>1️⃣ User Validation</h4>
+                    <p>Check both sender and receiver exist in database</p>
+                    <div class="code-block">
+                        <pre>const sender = await User.findById(fromUserId);
+const receiver = await User.findById(toUserId);</pre>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>2️⃣ Balance Check</h4>
+                    <p>Verify sender has enough funds before transfer</p>
+                    <div class="code-block">
+                        <pre>if (sender.balance < amount) {
+    return res.status(400).json({
+        message: 'Insufficient balance'
+    });
+}</pre>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>3️⃣ Sequential Updates</h4>
+                    <p>Update sender first, then receiver</p>
+                    <div class="code-block">
+                        <pre>sender.balance -= amount;
+await sender.save();
+
+receiver.balance += amount;
+await receiver.save();</pre>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>4️⃣ Response Confirmation</h4>
+                    <p>Return updated balances to confirm success</p>
+                    <div class="code-block">
+                        <pre>res.json({
+    message: "Transferred $150...",
+    senderBalance: 850,
+    receiverBalance: 650
+});</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🎯 Expected Test Results</h2>
+            
+            <h3>Successful Transfer Scenario</h3>
+            <table>
+                <tr>
+                    <th>Step</th>
+                    <th>Action</th>
+                    <th>Alice Balance</th>
+                    <th>Bob Balance</th>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>Initial state</td>
+                    <td>$1000</td>
+                    <td>$500</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>Transfer $150 (Alice → Bob)</td>
+                    <td>$850</td>
+                    <td>$650</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>Transfer $100 (Alice → Bob)</td>
+                    <td>$750</td>
+                    <td>$750</td>
+                </tr>
+            </table>
+
+            <h3>Error Scenarios</h3>
+            <table>
+                <tr>
+                    <th>Scenario</th>
+                    <th>Status Code</th>
+                    <th>Error Message</th>
+                </tr>
+                <tr>
+                    <td>Insufficient balance</td>
+                    <td><span class="status status-error">400</span></td>
+                    <td>Insufficient balance</td>
+                </tr>
+                <tr>
+                    <td>Invalid sender ID</td>
+                    <td><span class="status status-error">404</span></td>
+                    <td>Sender with ID ... not found</td>
+                </tr>
+                <tr>
+                    <td>Invalid receiver ID</td>
+                    <td><span class="status status-error">404</span></td>
+                    <td>Receiver with ID ... not found</td>
+                </tr>
+                <tr>
+                    <td>Missing fields</td>
+                    <td><span class="status status-error">400</span></td>
+                    <td>Missing required fields</td>
+                </tr>
+                <tr>
+                    <td>Amount ≤ 0</td>
+                    <td><span class="status status-error">400</span></td>
+                    <td>Amount must be greater than 0</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>📝 Code Breakdown</h2>
+            
+            <h3>1. MongoDB Connection</h3>
+            <div class="code-block">
+                <pre>mongoose.connect(MONGODB_URI, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true
+})
+.then(() => console.log('✓ Connected to MongoDB'))
+.catch(err => console.error('Connection error:', err));</pre>
+            </div>
+
+            <h3>2. User Schema Definition</h3>
+            <div class="code-block">
+                <pre>const userSchema = new mongoose.Schema({
+    name: { type: String, required: true },
+    balance: { type: Number, required: true, default: 0, min: 0 },
+    _id: { type: String, required: true }
+}, { _id: false });</pre>
+            </div>
+
+            <h3>3. Transfer Logic with Validation</h3>
+            <div class="code-block">
+                <pre>// Find users
+const sender = await User.findById(fromUserId);
+const receiver = await User.findById(toUserId);
+
+// Validate existence
+if (!sender || !receiver) {
+    return res.status(404).json({ message: 'User not found' });
+}
+
+// Check balance
+if (sender.balance < amount) {
+    return res.status(400).json({ message: 'Insufficient balance' });
+}
+
+// Perform transfer
+sender.balance -= amount;
+await sender.save();
+receiver.balance += amount;
+await receiver.save();</pre>
+            </div>
+
+            <h3>4. Error Handling Pattern</h3>
+            <div class="code-block">
+                <pre>try {
+    // Transfer logic
+} catch (error) {
+    res.status(500).json({
+        message: 'Transfer failed',
+        error: error.message
+    });
+}</pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>⚡ Why This Approach Works (Without Transactions)</h2>
+            
+            <h3>Logical Consistency Through Validation</h3>
+            <ul>
+                <li><strong>Pre-validation:</strong> Check all conditions before making any changes</li>
+                <li><strong>Balance verification:</strong> Ensure sender has funds before deduction</li>
+                <li><strong>User existence:</strong> Verify both accounts exist before transfer</li>
+                <li><strong>Sequential updates:</strong> Deduct first, then add (prevents negative balances)</li>
+                <li><strong>Error early return:</strong> Exit immediately on validation failure</li>
+            </ul>
+
+            <h3>Limitations (Why Transactions Are Better in Production)</h3>
+            <div class="warning">
+                <p><strong>⚠️ Potential Issues Without Transactions:</strong></p>
+                <ul>
+                    <li>If server crashes after sender deduction but before receiver addition, money is lost</li>
+                    <li>Concurrent transfers might cause race conditions</li>
+                    <li>No automatic rollback on partial failures</li>
+                </ul>
+            </div>
+
+            <h3>When This Approach Is Acceptable</h3>
+            <ul>
+                <li>Learning and educational purposes</li>
+                <li>Low-traffic applications</li>
+                <li>Non-critical money amounts</li>
+                <li>Single-server deployments</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🔒 Production Best Practices</h2>
+            
+            <div class="grid">
+                <div class="feature-card">
+                    <h4>🔄 Use MongoDB Transactions</h4>
+                    <p>Implement ACID transactions for atomic operations</p>
+                    <div class="code-block">
+                        <pre>const session = await mongoose.startSession();
+session.startTransaction();
+try {
+    // Transfer operations
+    await session.commitTransaction();
+} catch (error) {
+    await session.abortTransaction();
+}</pre>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>🔐 Authentication & Authorization</h4>
+                    <p>Add JWT tokens to verify user identity before transfers</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>📊 Transaction History</h4>
+                    <p>Create a separate collection to log all transfers</p>
+                    <div class="code-block">
+                        <pre>const Transaction = new Schema({
+    from: String,
+    to: String,
+    amount: Number,
+    timestamp: Date
+});</pre>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>⏱️ Rate Limiting</h4>
+                    <p>Prevent abuse with transfer frequency limits</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>🔢 Decimal Precision</h4>
+                    <p>Use Decimal128 for accurate money calculations</p>
+                    <div class="code-block">
+                        <pre>balance: {
+    type: mongoose.Decimal128,
+    required: true
+}</pre>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>📝 Audit Logging</h4>
+                    <p>Log all operations for compliance and debugging</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🎓 Key Learning Points</h2>
+            
+            <ul>
+                <li><strong>Mongoose ODM:</strong> Simplifies MongoDB operations with schemas and models</li>
+                <li><strong>Validation First:</strong> Check all conditions before making changes</li>
+                <li><strong>Sequential Updates:</strong> Order matters - deduct before adding prevents negative balances</li>
+                <li><strong>Error Handling:</strong> Proper HTTP status codes for different error scenarios</li>
+                <li><strong>Document Updates:</strong> Use <code>save()</code> to persist changes to MongoDB</li>
+                <li><strong>Async/Await:</strong> Clean asynchronous code with try/catch error handling</li>
+                <li><strong>API Design:</strong> RESTful endpoints with meaningful responses</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🚨 Common Errors & Solutions</h2>
+            
+            <table>
+                <tr>
+                    <th>Error</th>
+                    <th>Cause</th>
+                    <th>Solution</th>
+                </tr>
+                <tr>
+                    <td>MongoDB connection error</td>
+                    <td>MongoDB not running or wrong URI</td>
+                    <td>Start MongoDB service or check connection string</td>
+                </tr>
+                <tr>
+                    <td>ValidationError</td>
+                    <td>Missing required fields in schema</td>
+                    <td>Ensure all required fields are provided</td>
+                </tr>
+                <tr>
+                    <td>CastError</td>
+                    <td>Invalid ObjectId format</td>
+                    <td>Use valid MongoDB ObjectId strings</td>
+                </tr>
+                <tr>
+                    <td>Insufficient balance</td>
+                    <td>Transfer amount exceeds balance</td>
+                    <td>Check balance before attempting transfer</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>✅ Task Completion Checklist</h2>
+            
+            <ul>
+                <li>✓ Created Express.js server with MongoDB integration</li>
+                <li>✓ Defined User schema with name and balance fields</li>
+                <li>✓ Implemented /create-users endpoint for test data</li>
+                <li>✓ Implemented /transfer endpoint with validation</li>
+                <li>✓ Implemented /balance endpoint for queries</li>
+                <li>✓ Added balance verification before transfers</li>
+                <li>✓ Validated user existence for both sender and receiver</li>
+                <li>✓ Sequential document updates for consistency</li>
+                <li>✓ Comprehensive error handling for all scenarios</li>
+                <li>✓ Tested successful transfers and error cases</li>
+                <li>✓ Demonstrated logical correctness without transactions</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🔗 Additional Resources</h2>
+            
+            <ul>
+                <li><strong>Mongoose Documentation:</strong> mongoosejs.com - Schema and model guides</li>
+                <li><strong>MongoDB Atlas:</strong> mongodb.com/cloud/atlas - Free cloud database</li>
+                <li><strong>MongoDB Transactions:</strong> Learn about ACID properties in MongoDB</li>
+                <li><strong>Express Error Handling:</strong> Best practices for production apps</li>
+            </ul>
+
+            <div class="note">
+                <p><strong>🎯 Next Steps:</strong> Implement MongoDB transactions for atomicity, add authentication, create transaction history logging, and deploy with proper environment variables.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>💡 Bonus: MongoDB Transactions Example</h2>
+            <p>For production use, here's how to implement the same transfer with MongoDB transactions:</p>
+            
+            <div class="code-block">
+                <pre>app.post('/transfer-with-transaction', async (req, res) => {
+    const session = await mongoose.startSession();
+    session.startTransaction();
+    
+    try {
+        const { fromUserId, toUserId, amount } = req.body;
+        
+        // Find users within transaction
+        const sender = await User.findById(fromUserId).session(session);
+        const receiver = await User.findById(toUserId).session(session);
+        
+        // Validate
+        if (!sender || !receiver) {
+            throw new Error('User not found');
+        }
+        
+        if (sender.balance < amount) {
+            throw new Error('Insufficient balance');
+        }
+        
+        // Update balances
+        sender.balance -= amount;
+        receiver.balance += amount;
+        
+        await sender.save({ session });
+        await receiver.save({ session });
+        
+        // Commit transaction
+        await session.commitTransaction();
+        
+        res.status(200).json({
+            message: `Transferred $${amount}`,
+            senderBalance: sender.balance,
+            receiverBalance: receiver.balance
+        });
+        
+    } catch (error) {
+        // Rollback on error
+        await session.abortTransaction();
+        res.status(400).json({
+            message: error.message
+        });
+    } finally {
+        session.endSession();
+    }
+});</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add copy functionality to code blocks
+        document.querySelectorAll('.code-block').forEach(block => {
+            block.style.cursor = 'pointer';
+            block.title = 'Click to select code';
+            
+            block.addEventListener('click', function() {
+                const selection = window.getSelection();
+                const range = document.createRange();
+                range.selectNodeContents(this.querySelector('pre'));
+                selection.removeAllRanges();
+                selection.addRange(range);
+                
+                try {
+                    document.execCommand('copy');
+                    const originalBg = this.style.backgroundColor;
+                    this.style.backgroundColor = 'rgba(33, 128, 141, 0.15)';
+                    setTimeout(() => {
+                        this.style.backgroundColor = originalBg;
+                    }, 200);
+                } catch (err) {
+                    console.log('Copy not supported');
+                }
+            });
+        });
+
+        // Add hover effects
+        document.querySelectorAll('.status').forEach(status => {
+            status.style.transition = 'transform 0.2s';
+            status.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.05)';
+            });
+            status.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+
+        // Flow diagram animation
+        document.querySelectorAll('.flow-step').forEach((step, index) => {
+            step.style.opacity = '0';
+            step.style.transform = 'translateX(-20px)';
+            step.style.transition = 'all 0.3s ease';
+            
+            setTimeout(() => {
+                step.style.opacity = '1';
+                step.style.transform = 'translateX(0)';
+            }, index * 100);
+        });
+    </script>
+</body>
+</html>

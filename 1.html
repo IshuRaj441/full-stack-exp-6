@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Express Middleware - Setup Guide</title>
+    <style>
+        :root {
+            --color-background: #fcfcf9;
+            --color-surface: #fffffd;
+            --color-text: #13343b;
+            --color-text-secondary: #626c71;
+            --color-primary: #21808d;
+            --color-border: rgba(94, 82, 64, 0.2);
+            --color-card-border: rgba(94, 82, 64, 0.12);
+            --color-success: #21808d;
+            --color-error: #c0152f;
+            --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-family-mono: "Courier New", monospace;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background: #1f2121;
+                --color-surface: #262828;
+                --color-text: #f5f5f5;
+                --color-text-secondary: rgba(167, 169, 169, 0.7);
+                --color-primary: #32b8c6;
+                --color-border: rgba(119, 124, 124, 0.3);
+                --color-card-border: rgba(119, 124, 124, 0.2);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: var(--color-text);
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-top: 32px;
+            margin-bottom: 16px;
+            color: var(--color-text);
+        }
+
+        h3 {
+            font-size: 16px;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            color: var(--color-text);
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: var(--color-text-secondary);
+        }
+
+        .card {
+            background-color: var(--color-surface);
+            border-radius: 12px;
+            border: 1px solid var(--color-card-border);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .code-block {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+            overflow-x: auto;
+        }
+
+        pre {
+            font-family: var(--font-family-mono);
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 0;
+            white-space: pre;
+        }
+
+        code {
+            font-family: var(--font-family-mono);
+            font-size: 13px;
+            background-color: rgba(var(--color-primary), 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background-color: var(--color-primary);
+            color: white;
+            border-radius: 50%;
+            font-weight: 600;
+            margin-right: 12px;
+            font-size: 14px;
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 24px;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 13px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .status-success {
+            background-color: rgba(33, 128, 141, 0.15);
+            color: var(--color-success);
+            border: 1px solid rgba(33, 128, 141, 0.25);
+        }
+
+        .status-error {
+            background-color: rgba(192, 21, 47, 0.15);
+            color: var(--color-error);
+            border: 1px solid rgba(192, 21, 47, 0.25);
+        }
+
+        .endpoint {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0;
+            padding: 12px;
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+        }
+
+        .method {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 12px;
+            font-family: var(--font-family-mono);
+        }
+
+        .method-get {
+            background-color: rgba(33, 128, 141, 0.15);
+            color: var(--color-success);
+        }
+
+        .url {
+            font-family: var(--font-family-mono);
+            font-size: 13px;
+            color: var(--color-text);
+        }
+
+        .highlight {
+            background-color: rgba(33, 128, 141, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        ul {
+            margin-left: 20px;
+            margin-bottom: 16px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: var(--color-text-secondary);
+        }
+
+        .note {
+            background-color: rgba(33, 128, 141, 0.08);
+            border-left: 3px solid var(--color-primary);
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin: 16px 0;
+        }
+
+        .note p {
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Express Middleware Implementation</h1>
+        <p>Complete implementation of logging and Bearer token authentication middleware</p>
+
+        <div class="card">
+            <h2>📋 Task Overview</h2>
+            <p>This implementation demonstrates:</p>
+            <ul>
+                <li>Custom logging middleware for all requests</li>
+                <li>Bearer token authentication middleware</li>
+                <li>Public and protected routes</li>
+                <li>Request validation and error handling</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>📦 Step 1: Setup</h2>
+            
+            <div class="step">
+                <span class="step-number">1</span>
+                <div class="step-content">
+                    <h3>Initialize Project</h3>
+                    <div class="code-block">
+                        <pre>mkdir express-middleware-app
+cd express-middleware-app
+npm init -y
+npm install express</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <div class="step-content">
+                    <h3>Create server.js File</h3>
+                    <p>Create a file named <code>server.js</code> with the following code:</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>💻 Complete Server Implementation</h2>
+            
+            <div class="code-block">
+                <pre>const express = require('express');
+const app = express();
+const PORT = 3000;
+
+// Middleware to parse JSON bodies
+app.use(express.json());
+
+// ===== MIDDLEWARE 1: Logging Middleware =====
+// This middleware logs every incoming request
+const loggingMiddleware = (req, res, next) =&gt; {
+    const timestamp = new Date().toISOString();
+    const method = req.method;
+    const url = req.url;
+    
+    console.log(`[${timestamp}] ${method} ${url}`);
+    
+    // Call next() to pass control to the next middleware
+    next();
+};
+
+// Apply logging middleware globally to all routes
+app.use(loggingMiddleware);
+
+// ===== MIDDLEWARE 2: Bearer Token Authentication =====
+// This middleware checks for valid Bearer token
+const authMiddleware = (req, res, next) =&gt; {
+    // Get Authorization header
+    const authHeader = req.headers['authorization'];
+    
+    // Check if Authorization header exists
+    if (!authHeader) {
+        return res.status(401).json({
+            message: "Authorization header missing or incorrect"
+        });
+    }
+    
+    // Extract token from "Bearer &lt;token&gt;" format
+    const token = authHeader.split(' ')[1];
+    
+    // Validate token
+    if (token === 'mysecrettoken') {
+        // Token is valid, proceed to next middleware/route
+        next();
+    } else {
+        // Token is invalid or missing
+        return res.status(401).json({
+            message: "Authorization header missing or incorrect"
+        });
+    }
+};
+
+// ===== ROUTES =====
+
+// PUBLIC ROUTE - No authentication required
+app.get('/public', (req, res) =&gt; {
+    res.status(200).json({
+        message: "This is a public route. No authentication required."
+    });
+});
+
+// PROTECTED ROUTE - Requires Bearer token
+app.get('/protected', authMiddleware, (req, res) =&gt; {
+    res.status(200).json({
+        message: "You have accessed a protected route with a valid Bearer token!"
+    });
+});
+
+// Additional public route for demonstration
+app.get('/', (req, res) =&gt; {
+    res.status(200).json({
+        message: "Welcome to Express Middleware Demo!",
+        endpoints: {
+            public: "/public - No auth required",
+            protected: "/protected - Requires Bearer token"
+        }
+    });
+});
+
+// Start the server
+app.listen(PORT, () =&gt; {
+    console.log(`Server is running on http://localhost:${PORT}`);
+    console.log(`\nAvailable endpoints:`);
+    console.log(`  GET http://localhost:${PORT}/public (no auth)`);
+    console.log(`  GET http://localhost:${PORT}/protected (requires Bearer token)`);
+});</pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🔧 How the Middleware Works</h2>
+            
+            <h3>1. Logging Middleware (Global)</h3>
+            <div class="code-block">
+                <pre>app.use(loggingMiddleware);</pre>
+            </div>
+            <ul>
+                <li>Applied globally using <code>app.use()</code></li>
+                <li>Logs every request with timestamp, method, and URL</li>
+                <li>Calls <code>next()</code> to continue to the next middleware/route</li>
+            </ul>
+
+            <h3>2. Auth Middleware (Route-Specific)</h3>
+            <div class="code-block">
+                <pre>app.get('/protected', authMiddleware, (req, res) =&gt; {...})</pre>
+            </div>
+            <ul>
+                <li>Applied only to specific routes (like <code>/protected</code>)</li>
+                <li>Checks for Authorization header</li>
+                <li>Validates Bearer token matches <code>mysecrettoken</code></li>
+                <li>Returns 401 error if validation fails</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🚀 Running the Server</h2>
+            
+            <div class="code-block">
+                <pre>node server.js</pre>
+            </div>
+
+            <div class="note">
+                <p><strong>✓ Server Output:</strong> You should see confirmation that the server is running on port 3000</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🧪 Testing with cURL</h2>
+
+            <h3>Test 1: Public Route (No Authentication)</h3>
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="url">http://localhost:3000/public</span>
+            </div>
+            <div class="code-block">
+                <pre>curl http://localhost:3000/public</pre>
+            </div>
+            <p><strong>Expected Response:</strong> <span class="status status-success">200 OK</span></p>
+            <div class="code-block">
+                <pre>{
+  "message": "This is a public route. No authentication required."
+}</pre>
+            </div>
+
+            <h3>Test 2: Protected Route WITHOUT Token</h3>
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="url">http://localhost:3000/protected</span>
+            </div>
+            <div class="code-block">
+                <pre>curl http://localhost:3000/protected</pre>
+            </div>
+            <p><strong>Expected Response:</strong> <span class="status status-error">401 Unauthorized</span></p>
+            <div class="code-block">
+                <pre>{
+  "message": "Authorization header missing or incorrect"
+}</pre>
+            </div>
+
+            <h3>Test 3: Protected Route WITH Valid Token</h3>
+            <div class="endpoint">
+                <span class="method method-get">GET</span>
+                <span class="url">http://localhost:3000/protected</span>
+            </div>
+            <div class="code-block">
+                <pre>curl -H "Authorization: Bearer mysecrettoken" http://localhost:3000/protected</pre>
+            </div>
+            <p><strong>Expected Response:</strong> <span class="status status-success">200 OK</span></p>
+            <div class="code-block">
+                <pre>{
+  "message": "You have accessed a protected route with a valid Bearer token!"
+}</pre>
+            </div>
+
+            <h3>Test 4: Protected Route WITH Invalid Token</h3>
+            <div class="code-block">
+                <pre>curl -H "Authorization: Bearer wrongtoken" http://localhost:3000/protected</pre>
+            </div>
+            <p><strong>Expected Response:</strong> <span class="status status-error">401 Unauthorized</span></p>
+            <div class="code-block">
+                <pre>{
+  "message": "Authorization header missing or incorrect"
+}</pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📊 Testing with Postman</h2>
+            
+            <h3>Public Route Test</h3>
+            <ul>
+                <li><strong>Method:</strong> GET</li>
+                <li><strong>URL:</strong> http://localhost:3000/public</li>
+                <li><strong>Headers:</strong> None required</li>
+            </ul>
+
+            <h3>Protected Route Test (Success)</h3>
+            <ul>
+                <li><strong>Method:</strong> GET</li>
+                <li><strong>URL:</strong> http://localhost:3000/protected</li>
+                <li><strong>Headers:</strong></li>
+                <ul>
+                    <li><strong>Authorization:</strong> Bearer mysecrettoken</li>
+                </ul>
+            </ul>
+
+            <div class="note">
+                <p><strong>💡 Tip:</strong> In Postman, go to the "Authorization" tab, select "Bearer Token" type, and enter <span class="highlight">mysecrettoken</span> as the token value.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📝 Console Logging Output</h2>
+            <p>When you run the tests, your server console will show logging middleware output:</p>
+            <div class="code-block">
+                <pre>[2025-10-25T15:26:00.123Z] GET /public
+[2025-10-25T15:26:05.456Z] GET /protected
+[2025-10-25T15:26:10.789Z] GET /protected</pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🎯 Key Learning Points</h2>
+            <ul>
+                <li><strong>Middleware Order:</strong> Middleware executes in the order it's defined</li>
+                <li><strong>Global vs Route-Specific:</strong> <code>app.use()</code> applies globally; route-specific middleware is added as a parameter</li>
+                <li><strong>next() Function:</strong> Essential for passing control to the next middleware</li>
+                <li><strong>Authorization Header:</strong> Format is "Bearer &lt;token&gt;"</li>
+                <li><strong>Error Handling:</strong> Return appropriate status codes (401 for unauthorized)</li>
+                <li><strong>Request Flow:</strong> Request → Logging → Auth → Route Handler → Response</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🔒 Security Best Practices</h2>
+            <ul>
+                <li>Never hardcode tokens in production (use environment variables)</li>
+                <li>Use HTTPS in production to encrypt Authorization headers</li>
+                <li>Implement token expiration and refresh mechanisms</li>
+                <li>Use JWT (JSON Web Tokens) for more robust authentication</li>
+                <li>Store sensitive tokens in environment variables (.env file)</li>
+            </ul>
+
+            <div class="note">
+                <p><strong>📚 Next Steps:</strong> Consider implementing JWT-based authentication using the <code>jsonwebtoken</code> package for production applications.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>✅ Task Completion Checklist</h2>
+            <ul>
+                <li>✓ Created Express.js server</li>
+                <li>✓ Implemented logging middleware (logs method, URL, timestamp)</li>
+                <li>✓ Implemented Bearer token authentication middleware</li>
+                <li>✓ Applied logging middleware globally</li>
+                <li>✓ Created public route (/public)</li>
+                <li>✓ Created protected route (/protected) with auth middleware</li>
+                <li>✓ Token validation for "mysecrettoken"</li>
+                <li>✓ Tested with cURL and Postman examples provided</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Add copy functionality to code blocks
+        document.querySelectorAll('.code-block').forEach(block => {
+            block.style.cursor = 'pointer';
+            block.title = 'Click to select code';
+            
+            block.addEventListener('click', function() {
+                const selection = window.getSelection();
+                const range = document.createRange();
+                range.selectNodeContents(this.querySelector('pre'));
+                selection.removeAllRanges();
+                selection.addRange(range);
+                
+                try {
+                    document.execCommand('copy');
+                    const originalBg = this.style.backgroundColor;
+                    this.style.backgroundColor = 'rgba(33, 128, 141, 0.15)';
+                    setTimeout(() => {
+                        this.style.backgroundColor = originalBg;
+                    }, 200);
+                } catch (err) {
+                    console.log('Copy not supported');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
